@@ -729,10 +729,104 @@ function pickMood(el, val) {
 
 function submitMood() {
   if (!moodChosen) return;
+  // Save mood to localStorage immediately (synced to Firestore after auth)
   if (pendingUser && pendingUser !== 'coach') {
     S.set(KEYS.mood(pendingUser, today()), moodChosen);
+    // Trigger Google sign-in — firebase.js will call __onGoogleAuthSuccess
+    window.triggerGoogleSignIn(pendingUser);
+  } else {
+    bootApp(pendingUser);
   }
-  bootApp(pendingUser);
+}
+
+// Called by firebase.js after successful Google auth
+window.__onGoogleAuthSuccess = async function(userId) {
+  if (userId === 'coach') {
+    bootApp('coach');
+    return;
+  }
+  // Sync pending mood to Firestore now that we're authenticated
+  const d = today();
+  if (moodChosen) {
+    await window.DB.setDaily(userId, d, 'mood', moodChosen);
+  }
+  // Migrate any existing localStorage data to Firestore (first-time sync)
+  await syncLocalToFirestore(userId);
+  bootApp(userId);
+};
+
+// Called when session is restored on page refresh
+window.__onSignOut = function() {
+  CU = null; isCoach = false;
+  moodChosen = null; pendingUser = null;
+  showScreen('loginScreen');
+};
+
+// ── MIGRATE localStorage → Firestore (first login) ──
+async function syncLocalToFirestore(id) {
+  const d = today();
+  const daily = {};
+
+  // Daily data
+  const tin    = S.get(KEYS.timein(id, d));
+  const tout   = S.get(KEYS.timeout(id, d));
+  const water  = S.get(KEYS.water(id, d));
+  const intake = S.get(KEYS.intake(id, d));
+  const meal   = S.get(KEYS.meal(id, d));
+  const mood   = S.get(KEYS.mood(id, d));
+  const done   = S.get(KEYS.done(id, today(), d));
+  const rest   = S.get(KEYS.restcheck(id, d));
+
+  if (tin)    daily.timein  = tin;
+  if (tout)   daily.timeout = tout;
+  if (water)  daily.water   = water;
+  if (intake) daily.intake  = intake;
+  if (meal)   daily.meal    = meal;
+  if (mood)   daily.mood    = mood;
+  if (done)   daily.done    = done;
+  if (rest)   daily.restcheck = rest;
+
+  // Supps
+  ['creatine','whey'].forEach(s => {
+    const v = S.get(KEYS.supp(id, s, d));
+    if (v !== null) daily[`supp_${s}`] = v;
+  });
+
+  if (Object.keys(daily).length) {
+    await window.DB.setDaily(id, d, 'all', daily);
+  }
+
+  // Progress data
+  const progress = {};
+  const photos   = S.get(KEYS.photos(id));
+  const attend   = S.get(KEYS.attend(id));
+  const avifoto  = S.get(KEYS.avifoto(id));
+  const goal     = S.get(KEYS.goal(id));
+  const pin      = S.get(KEYS.pin(id));
+
+  if (photos)  progress.photos  = photos;
+  if (attend)  progress.attend  = attend;
+
+  // Measurements
+  ['weight','chest','waist','hips','arms','thighs'].forEach(k => {
+    const v = S.get(KEYS.meas(id, k));
+    if (v) progress[`meas_${k}`] = v;
+  });
+
+  if (Object.keys(progress).length) {
+    await window.DB.setProgress(id, progress);
+  }
+
+  // Profile
+  const profileData = {};
+  if (goal)    profileData.goal    = goal;
+  if (pin)     profileData.pin     = pin;
+  if (avifoto) profileData.avifoto = avifoto;
+  profileData.onboarded = S.get(KEYS.onboard(id)) || false;
+
+  if (Object.keys(profileData).length) {
+    await window.DB.setProfile(id, profileData);
+  }
 }
 
 // ── APP BOOT ──────────────────────────────────
@@ -757,6 +851,25 @@ function bootApp(userId) {
   initKots();
   setTimeout(injectGPSWidget, 200);
   injectChangePinBtn();
+  // Show logout button in drawer for authenticated users
+  injectLogoutBtn();
+}
+
+function injectLogoutBtn() {
+  if (document.getElementById('dpLogoutBtn')) return;
+  const logoutArea = document.querySelector('.drawer-logout');
+  if (!logoutArea) return;
+  const btn = document.createElement('button');
+  btn.id = 'dpLogoutBtn';
+  btn.style.cssText = `
+    width:100%;padding:14px;background:transparent;border:1.5px solid rgba(255,69,58,.3);
+    color:rgba(255,69,58,.7);font-family:var(--fo);font-size:.8rem;letter-spacing:2px;
+    text-transform:uppercase;border-radius:var(--r-sm);cursor:pointer;margin-top:8px;
+    transition:all .2s;
+  `;
+  btn.textContent = '⏻ SIGN OUT';
+  btn.onclick = () => window.tonedSignOut && window.tonedSignOut();
+  logoutArea.appendChild(btn);
 }
 
 function injectChangePinBtn() {
@@ -995,6 +1108,7 @@ function cpSave() {
   }
   if (cpNew.length !== 4) { cpMsg('PIN must be 4 digits.', '#FF3B30'); return; }
   S.set(KEYS.pin(CU), cpNew);
+  if (window.DB) window.DB.setProfile(CU, { pin: cpNew });
   cpMsg('✅ PIN CHANGED SUCCESSFULLY!', 'var(--lime)');
   setTimeout(closeChangePinModal, 1200);
 }
@@ -1040,7 +1154,10 @@ function changeProfilePic(input) {
   const reader = new FileReader();
   reader.onload = e => {
     const data = e.target.result;
-    if (CU) S.set(KEYS.avifoto(CU), data);
+    if (CU) {
+      S.set(KEYS.avifoto(CU), data);
+      if (window.DB) window.DB.setProfile(CU, { avifoto: data });
+    }
     renderDrawer(); renderTopbar();
   };
   reader.readAsDataURL(file);
@@ -1067,12 +1184,17 @@ function doLogout() {
 }
 
 // ── ANNOUNCEMENT ─────────────────────────────
-function loadAnnouncement() {
-  const ann = S.get(KEYS.ann());
+async function loadAnnouncement() {
+  // Try Firestore first, fall back to localStorage
+  let ann = S.get(KEYS.ann());
+  let ts  = S.get('ann_timestamp') || '';
+  if (window.DB) {
+    const fsAnn = await window.DB.getAnnouncement();
+    if (fsAnn && fsAnn.text) { ann = fsAnn.text; ts = fsAnn.timestamp || ''; }
+  }
   const banner = document.getElementById('annBanner');
   if (!banner) return;
   if (ann && !isCoach) {
-    const ts = S.get('ann_timestamp') || '';
     banner.innerHTML = `
       <div style="display:flex;gap:12px;align-items:flex-start">
         <div style="font-size:1.4rem;flex-shrink:0">📢</div>
@@ -1102,13 +1224,15 @@ function sendAnn() {
   const inp = document.getElementById('annInput');
   const txt = inp ? inp.value.trim() : '';
   if (!txt) return;
-  S.set(KEYS.ann(), txt);
-  S.set('ann_timestamp', new Date().toLocaleString('en-PH', {
+  const ts = new Date().toLocaleString('en-PH', {
     weekday:'short', month:'short', day:'numeric',
     hour:'2-digit', minute:'2-digit'
-  }));
+  });
+  S.set(KEYS.ann(), txt);
+  S.set('ann_timestamp', ts);
+  // sync to Firestore so all clients see it
+  if (window.DB) window.DB.setAnnouncement({ text: txt, timestamp: ts });
   inp.value = '';
-  // show sent confirmation
   const btn = document.getElementById('annSendBtn');
   if (btn) {
     const orig = btn.textContent;
@@ -1128,6 +1252,7 @@ function sendAnn() {
 
 function clearAnn() {
   S.del(KEYS.ann()); S.del('ann_timestamp');
+  if (window.DB) window.DB.setAnnouncement({ text: '', timestamp: '' });
   renderAdmin();
 }
 
@@ -1230,14 +1355,20 @@ function doTimeIn() {
   // mark attendance
   const attend = S.get(KEYS.attend(CU), []);
   if (!attend.includes(d)) { attend.push(d); S.set(KEYS.attend(CU), attend); }
+  // sync to Firestore
+  if (window.DB) {
+    window.DB.setDaily(CU, d, 'timein', now);
+    window.DB.setProgress(CU, { attend });
+  }
   renderTimeInOut(d); renderHome();
-  renderGymPresenceWidget(); // update gym presence for all
+  renderGymPresenceWidget();
 }
 
 function doTimeOut() {
   const d = today();
   const now = new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
   S.set(KEYS.timeout(CU, d), now);
+  if (window.DB) window.DB.setDaily(CU, d, 'timeout', now);
   renderTimeInOut(d);
 }
 
@@ -1260,14 +1391,18 @@ function renderPreWorkout(d) {
 }
 
 function logMeal(ate) {
-  S.set(KEYS.meal(CU, today()), ate);
-  renderPreWorkout(today());
+  const d = today();
+  S.set(KEYS.meal(CU, d), ate);
+  if (window.DB) window.DB.setDaily(CU, d, 'meal', ate);
+  renderPreWorkout(d);
 }
 
 function quickSupp(id) {
   const d = today();
   const key = KEYS.supp(CU, id, d);
-  S.set(key, !S.get(key));
+  const val = !S.get(key);
+  S.set(key, val);
+  if (window.DB) window.DB.setDaily(CU, d, `supp_${id}`, val);
   renderPreWorkout(d);
 }
 
@@ -1300,6 +1435,7 @@ function cw(delta) {
   const current = S.get(KEYS.water(CU, d), 0);
   const next = Math.max(0, Math.min(10, current + delta));
   S.set(KEYS.water(CU, d), next);
+  if (window.DB) window.DB.setDaily(CU, d, 'water', next);
   document.getElementById('hsWaterVal').textContent = next;
   renderWater(d);
 }
@@ -1597,6 +1733,7 @@ function updateIntake() {
     if (el && el.value) intake[k] = parseFloat(el.value) || 0;
   });
   S.set(KEYS.intake(CU, d), intake);
+  if (window.DB) window.DB.setDaily(CU, d, 'intake', intake);
   renderNutrition();
   document.getElementById('hsCalVal').textContent = intake.cal;
 }
@@ -1604,6 +1741,7 @@ function updateIntake() {
 function setGoal(g) {
   if (!CU) return;
   S.set(KEYS.goal(CU), g);
+  if (window.DB) window.DB.setProfile(CU, { goal: g });
   renderNutrition();
   renderDrawer();
 }
@@ -2068,7 +2206,12 @@ function renderMeasCard() {
 function editMeas(key, label) {
   const cur = S.get(KEYS.meas(CU, key), '');
   const val = prompt(`Enter ${label} (cm):`, cur);
-  if (val !== null) { S.set(KEYS.meas(CU, key), parseFloat(val) || val); renderMeasCard(); }
+  if (val !== null) {
+    const v = parseFloat(val) || val;
+    S.set(KEYS.meas(CU, key), v);
+    if (window.DB) window.DB.setProgress(CU, { [`meas_${key}`]: v });
+    renderMeasCard();
+  }
 }
 
 function renderPRCard() {
@@ -2084,7 +2227,12 @@ function renderPRCard() {
 function editPR(ex) {
   const cur = S.get(KEYS.pr(CU, ex), '');
   const val = prompt(`Personal Record — ${ex} (kg):`, cur);
-  if (val !== null) { S.set(KEYS.pr(CU, ex), parseFloat(val) || val); renderPRCard(); }
+  if (val !== null) {
+    const v = parseFloat(val) || val;
+    S.set(KEYS.pr(CU, ex), v);
+    if (window.DB) window.DB.setProgress(CU, { [`pr_${ex}`]: v });
+    renderPRCard();
+  }
 }
 
 function renderPhotosCard() {
@@ -2113,6 +2261,7 @@ function uploadPhoto(input, type) {
     const photos = S.get(KEYS.photos(CU), {before:'',after:''});
     photos[type] = e.target.result;
     S.set(KEYS.photos(CU), photos);
+    if (window.DB) window.DB.setProgress(CU, { photos });
     renderPhotosCard();
   };
   reader.readAsDataURL(file);
@@ -2297,6 +2446,16 @@ function renderAdminClients() {
           <div class="acch-name">${c.name}</div>
           <div class="acch-meta">${c.gender} · ${c.w}kg · ${Math.round(c.h)}cm · ${getGoal(id).toUpperCase()} · ${mood ? moodObj?.emoji + ' ' + moodObj?.label : 'No mood logged'}</div>
           <div class="acch-pin">🔑 PIN: <span style="font-family:var(--fd);font-size:1rem;color:var(--lime);letter-spacing:3px">${S.get(KEYS.pin(id)) || CLIENTS[id].pin}</span></div>
+          <div class="acch-pin" style="margin-top:4px">
+            ${(() => {
+              const profile = window.DB && window.DB.cache[window.DB.cacheKey(id,'profile')];
+              const email = profile && profile.email;
+              return email
+                ? `🔗 <span style="color:rgba(255,255,255,.5)">${email}</span>
+                   <button onclick="adminResetGoogleLink('${id}')" style="margin-left:6px;background:none;border:1px solid rgba(255,69,58,.3);color:rgba(255,69,58,.6);font-family:var(--fo);font-size:.55rem;letter-spacing:1px;padding:2px 6px;border-radius:4px;cursor:pointer">RESET</button>`
+                : `<span style="color:rgba(255,255,255,.2)">⚪ No Google account linked yet</span>`;
+            })()}
+          </div>
         </div>
         <span class="att-pill ${checkedIn?'in':'out'}">${checkedIn ? '● IN' : '○ OUT'}</span>
       </div>
