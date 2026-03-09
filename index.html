@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+  <title>tonED</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<!-- ═══════ SPLASH ═══════ -->
+<div id="splashScreen" class="screen active">
+  <div class="splash-scene">
+    <div class="splash-video-bg"></div>
+    <div class="splash-slash"></div>
+    <div class="splash-grain"></div>
+    <div class="splash-bg-word">TRAIN</div>
+    <div class="splash-ticker">
+      <div class="splash-ticker-inner">
+        <span class="splash-ticker-item">TRAIN SMART</span>
+        <span class="splash-ticker-item">GET TONED</span>
+        <span class="splash-ticker-item">SHOW UP</span>
+        <span class="splash-ticker-item">BUILD DISCIPLINE</span>
+        <span class="splash-ticker-item">EARN IT</span>
+        <span class="splash-ticker-item">NO EXCUSES</span>
+        <span class="splash-ticker-item">TRAIN SMART</span>
+        <span class="splash-ticker-item">GET TONED</span>
+        <span class="splash-ticker-item">SHOW UP</span>
+        <span class="splash-ticker-item">BUILD DISCIPLINE</span>
+        <span class="splash-ticker-item">EARN IT</span>
+        <span class="splash-ticker-item">NO EXCUSES</span>
+      </div>
+    </div>
+    <div class="splash-content">
+      <div class="sp-eyebrow" data-reveal>YOUR PERSONAL COACHING PORTAL</div>
+      <div class="sp-logo" data-reveal>ton<span>ED</span></div>
+      <div class="sp-tagline" data-reveal>Train smart. <em>Get toned.</em></div>
+      <div class="sp-stats" data-reveal>
+        <div class="sp-stat"><div class="sp-stat-n">4</div><div class="sp-stat-l">Clients</div></div>
+        <div class="sp-stat"><div class="sp-stat-n">5</div><div class="sp-stat-l">Training Days</div></div>
+        <div class="sp-stat"><div class="sp-stat-n">∞</div><div class="sp-stat-l">Potential</div></div>
+      </div>
+      <button class="sp-cta" data-reveal onclick="showLogin()">
+        <span>BEGIN YOUR JOURNEY</span>
+        <span class="sp-cta-arrow">→</span>
+      </button>
+      <p class="sp-credit" data-reveal>Designed exclusively for <em>tonED</em> members</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ FOOD CAPTCHA ═══════ -->
+<div id="captchaScreen" class="screen">
+  <div class="captcha-scene">
+    <div class="captcha-header">
+      <div class="captcha-badge">VERIFICATION</div>
+      <div class="captcha-title" id="captchaTitle">PROVE IT</div>
+      <div class="captcha-sub" id="captchaSub">Select the foods you should AVOID in your fitness journey</div>
+    </div>
+    <div class="captcha-progress" id="captchaProgress"></div>
+    <div class="captcha-instruction">TAP ALL <span id="captchaTarget">JUNK FOODS</span></div>
+    <div class="captcha-grid" id="captchaGrid"></div>
+    <div class="captcha-err" id="captchaErr"></div>
+    <button class="captcha-btn" id="captchaSubmitBtn" onclick="submitCaptcha()">VERIFY →</button>
+  </div>
+</div>
+
+<!-- ═══════ MOOD CHECK-IN ═══════ -->
+<div id="moodScreen" class="screen">
+  <div class="mood-scene">
+    <div class="mood-header">
+      <div class="mood-user-tag" id="moodUserTag"></div>
+      <div class="mood-question">HOW ARE YOU GOING INTO<br>THE GYM TODAY?</div>
+      <div class="mood-sub">Be honest — your coach will see this</div>
+    </div>
+    <div class="mood-scale" id="moodScale"></div>
+    <button class="mood-btn" id="moodBtn" onclick="submitMood()">LET'S GO →</button>
+  </div>
+</div>
+
+<!-- ═══════ LOGIN ═══════ -->
+<div id="loginScreen" class="screen">
+  <div class="login-scene">
+    <div class="login-hero">
+      <div class="ll-logo">ton<span>ED</span></div>
+      <p class="ll-sub">SELECT YOUR PROFILE</p>
+    </div>
+    <div class="login-right">
+      <button class="back-pill" onclick="showSplash()">← BACK</button>
+      <div id="accList" class="acc-list">
+        <button class="acc-card coach-card" onclick="pickAcc('coach')">
+          <div class="acc-avi-wrap"><div class="acc-avi" style="background:linear-gradient(135deg,#1a1a1a,#2a2a2a)">👑</div></div>
+          <div class="acc-info"><div class="acc-name">COACH</div><div class="acc-role">Admin · Full Access</div></div>
+          <svg class="acc-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button class="acc-card" onclick="pickAcc('jemimah')">
+          <div class="acc-avi-wrap"><div class="acc-avi" id="avi_jemimah" style="background:linear-gradient(135deg,#14532d,#166534)">J</div></div>
+          <div class="acc-info"><div class="acc-name">JEMIMAH KEZIAH ISIPIN</div><div class="acc-role">Female · 50 kg · 157 cm</div></div>
+          <svg class="acc-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button class="acc-card" onclick="pickAcc('anjelina')">
+          <div class="acc-avi-wrap"><div class="acc-avi" id="avi_anjelina" style="background:linear-gradient(135deg,#1e3a5f,#1d4ed8)">A</div></div>
+          <div class="acc-info"><div class="acc-name">ANJELINA GOZO</div><div class="acc-role">Female · 64 kg · 152 cm</div></div>
+          <svg class="acc-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button class="acc-card" onclick="pickAcc('bryan')">
+          <div class="acc-avi-wrap"><div class="acc-avi" id="avi_bryan" style="background:linear-gradient(135deg,#7c2d12,#c2410c)">B</div></div>
+          <div class="acc-info"><div class="acc-name">BRYAN DAVE SEMANIA</div><div class="acc-role">Male · 75 kg · 168 cm</div></div>
+          <svg class="acc-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button class="acc-card" onclick="pickAcc('imie')">
+          <div class="acc-avi-wrap"><div class="acc-avi" id="avi_imie" style="background:linear-gradient(135deg,#4c1d95,#7c3aed)">I</div></div>
+          <div class="acc-info"><div class="acc-name">IMIE CATALAN BATUYONG</div><div class="acc-role">Female · 101 kg · 175 cm</div></div>
+          <svg class="acc-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div id="pinWrap" class="pin-wrap hidden">
+        <div class="pin-user-tag" id="pinUserTag"></div>
+        <p class="pin-hint">ENTER YOUR 4-DIGIT PIN</p>
+        <div class="pin-dots-row" id="pinDotsRow">
+          <div class="pd"></div><div class="pd"></div><div class="pd"></div><div class="pd"></div>
+        </div>
+        <div class="pin-grid">
+          <button class="pk" onclick="pp(1)">1</button><button class="pk" onclick="pp(2)">2</button><button class="pk" onclick="pp(3)">3</button>
+          <button class="pk" onclick="pp(4)">4</button><button class="pk" onclick="pp(5)">5</button><button class="pk" onclick="pp(6)">6</button>
+          <button class="pk" onclick="pp(7)">7</button><button class="pk" onclick="pp(8)">8</button><button class="pk" onclick="pp(9)">9</button>
+          <button class="pk pk-sm" onclick="pinClear()">CLEAR</button><button class="pk" onclick="pp(0)">0</button><button class="pk pk-sm" onclick="pinDel()">⌫</button>
+        </div>
+        <p class="pin-err" id="pinErr"></p>
+        <button class="text-link" onclick="backToAcc()">← DIFFERENT ACCOUNT</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ APP ═══════ -->
+<div id="appScreen" class="screen">
+  <div id="drawerOverlay" class="drawer-overlay" onclick="closeDrawer()"></div>
+  <aside id="drawer" class="drawer">
+    <div class="drawer-top">
+      <div class="drawer-logo">ton<span>ED</span></div>
+      <button class="drawer-x" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-profile-area" id="drawerProfile">
+      <div class="dp-avi-wrap">
+        <div class="dp-avi" id="dpAvi"></div>
+        <div class="dp-avi-ring"></div>
+        <label class="dp-avi-edit" id="dpAviEditLabel" title="Change photo">
+          <input type="file" accept="image/*" id="profilePicInput" onchange="changeProfilePic(this)" style="display:none"/>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </label>
+      </div>
+      <div class="dp-name" id="dpName"></div>
+      <div class="dp-role" id="dpRole"></div>
+      <div class="dp-goal-tag" id="dpGoalTag"></div>
+    </div>
+    <nav class="drawer-nav">
+      <button class="dn-btn active" data-tab="home"      onclick="goTo('home')">      <span class="dn-ico">⌂</span><span>HOME</span></button>
+      <button class="dn-btn" data-tab="workout"   onclick="goTo('workout')">   <span class="dn-ico">🏋</span><span>WORKOUT</span></button>
+      <button class="dn-btn" data-tab="nutrition" onclick="goTo('nutrition')"> <span class="dn-ico">🥗</span><span>NUTRITION</span></button>
+      <button class="dn-btn" data-tab="food"      onclick="goTo('food')">      <span class="dn-ico">🍽</span><span>FOOD GUIDE</span></button>
+      <button class="dn-btn" data-tab="anatomy"   onclick="goTo('anatomy')">   <span class="dn-ico">💪</span><span>MUSCLE MAP</span></button>
+      <button class="dn-btn" data-tab="almanac"   onclick="goTo('almanac')">   <span class="dn-ico">📖</span><span>EXERCISE ALMANAC</span></button>
+      <button class="dn-btn" data-tab="progress"  onclick="goTo('progress')">  <span class="dn-ico">📈</span><span>PROGRESS</span></button>
+      <button class="dn-btn" data-tab="supps"     onclick="goTo('supps')">     <span class="dn-ico">💊</span><span>SUPPLEMENTS</span></button>
+      <button class="dn-btn coach-only hidden" data-tab="admin" onclick="goTo('admin')"><span class="dn-ico">👑</span><span>ADMIN</span></button>
+    </nav>
+    <div class="drawer-foot">
+      <button class="logout-btn" onclick="doLogout()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        LOG OUT
+      </button>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <button class="ham" onclick="openDrawer()"><span></span><span></span><span></span></button>
+    <div class="tb-logo">ton<span>ED</span></div>
+    <div class="tb-right">
+      <div class="tb-streak" id="tbStreak"></div>
+      <div class="tb-avi" id="tbAvi" onclick="goTo('progress')"></div>
+    </div>
+  </header>
+
+  <!-- Banners -->
+  <div id="annBanner" class="ann-banner hidden"><span class="ab-ico">📢</span><span id="annText"></span><button onclick="this.parentElement.classList.add('hidden')">✕</button></div>
+  <div id="warnBanner" class="warn-banner hidden"><span>⚠️</span><span id="warnText"></span><button onclick="this.parentElement.classList.add('hidden')">✕</button></div>
+
+  <main class="app-body">
+
+    <!-- HOME -->
+    <div id="tabHome" class="tab active">
+      <div class="home-cinematic" id="homeCinematic">
+        <div class="hc-content">
+          <div class="hc-eyebrow" id="hcEyebrow"></div>
+          <div class="hc-name" id="hcName"></div>
+          <div id="homeMoodChip"></div>
+          <div class="hc-quote" id="hcQuote"></div>
+        </div>
+        <div class="hc-streak-block" id="hcStreakBlock"></div>
+      </div>
+      <div class="section-label">SESSION</div>
+      <div class="glass-card timeinout-card" id="timeInOutCard"></div>
+      <div class="section-label">TODAY'S WORKOUT</div>
+      <div class="glass-card today-wo-card" id="todayWoCard" onclick="goTo('workout')">
+        <div class="twc-badge" id="twcBadge"></div>
+        <div class="twc-title" id="twcTitle"></div>
+        <div class="twc-focus" id="twcFocus"></div>
+        <div class="twc-cta">OPEN WORKOUT →</div>
+      </div>
+      <div class="section-label">TODAY AT A GLANCE</div>
+      <div class="home-stats-row">
+        <div class="hs-card glass-card" id="hsAttCard"><div class="hs-ico">✅</div><div class="hs-val" id="hsAttVal">—</div><div class="hs-lbl">CHECK-IN</div></div>
+        <div class="hs-card glass-card" onclick="goTo('nutrition')"><div class="hs-ico">🔥</div><div class="hs-val" id="hsCalVal">0</div><div class="hs-lbl">KCAL</div></div>
+        <div class="hs-card glass-card"><div class="hs-ico">💧</div><div class="hs-val" id="hsWaterVal">0</div><div class="hs-lbl">GLASSES</div></div>
+      </div>
+      <div class="section-label">PRE-WORKOUT</div>
+      <div class="glass-card pwc" id="pwcCard">
+        <p class="pwc-q">DID YOU EAT BEFORE TRAINING?</p>
+        <div class="pwc-btns">
+          <button class="pwc-btn ate" id="pwcAte" onclick="logMeal(true)">🍚 YES, ATE</button>
+          <button class="pwc-btn fast" id="pwcFast" onclick="logMeal(false)">⚡ FASTED</button>
+        </div>
+        <div class="pwc-supps-row">
+          <button class="supp-quick-btn" id="sqCreatine" onclick="quickSupp('creatine')">🧪 CREATINE</button>
+          <button class="supp-quick-btn" id="sqWhey" onclick="quickSupp('whey')">🥛 WHEY</button>
+        </div>
+        <p class="pwc-note" id="pwcNote"></p>
+      </div>
+      <div class="section-label">WATER TRACKER</div>
+      <div class="glass-card water-card">
+        <div class="wt-glasses" id="wtGlasses"></div>
+        <div class="wt-ctrl">
+          <button class="wt-btn" onclick="cw(-1)">−</button>
+          <div class="wt-num"><span id="wNum">0</span><span class="wt-of">/10</span></div>
+          <button class="wt-btn plus" onclick="cw(1)">+</button>
+        </div>
+        <p class="wt-tip" id="wtTip"></p>
+      </div>
+      <div class="section-label">TODAY'S WORD</div>
+      <div class="glass-card quote-card">
+        <div class="qc-open">"</div>
+        <p class="qc-text" id="qcText"></p>
+        <p class="qc-author" id="qcAuthor"></p>
+      </div>
+      <div style="height:32px"></div>
+    </div>
+
+    <!-- WORKOUT -->
+    <div id="tabWorkout" class="tab">
+      <div class="day-strip" id="dayStrip">
+        <button class="ds-btn" data-day="monday"    onclick="selDay('monday')">MON</button>
+        <button class="ds-btn" data-day="tuesday"   onclick="selDay('tuesday')">TUE</button>
+        <button class="ds-btn" data-day="wednesday" onclick="selDay('wednesday')">WED</button>
+        <button class="ds-btn rest-d" data-day="thursday" onclick="selDay('thursday')">THU</button>
+        <button class="ds-btn" data-day="friday"    onclick="selDay('friday')">FRI</button>
+        <button class="ds-btn" data-day="saturday"  onclick="selDay('saturday')">SAT</button>
+        <button class="ds-btn rest-d" data-day="sunday" onclick="selDay('sunday')">SUN</button>
+      </div>
+      <div id="warmupSection" class="warmup-section hidden"></div>
+      <div id="woDayHdr" class="wo-day-hdr glass-card"></div>
+      <div id="woRestView" class="hidden">
+        <div class="rest-hero glass-card">
+          <div class="rh-emoji">😴</div>
+          <h2 class="rh-title">REST DAY</h2>
+          <p class="rh-sub">RECOVERY IS WHERE REAL GROWTH HAPPENS</p>
+        </div>
+        <div class="section-label">REST DAY CHECKLIST</div>
+        <div id="restChecks"></div>
+      </div>
+      <div id="woExView" class="hidden">
+        <div class="wo-progress-wrap"><div class="wo-progress" id="woProgress"></div></div>
+        <div class="wo-counter-lbl" id="woCounterLbl"></div>
+        <div class="ex-card-area" id="exCardArea"></div>
+        <div class="timers-row">
+          <div class="timer-card glass-card" id="setTimer">
+            <div class="tc-lbl">BETWEEN SETS</div>
+            <div class="tc-disp" id="setTimerDisp">2:00</div>
+            <button class="tc-btn" id="setTimerBtn" onclick="toggleTimer('set')">▶ START</button>
+          </div>
+          <div class="timer-card glass-card" id="exTimer">
+            <div class="tc-lbl">BETWEEN EXERCISES</div>
+            <div class="tc-disp" id="exTimerDisp">5:00</div>
+            <button class="tc-btn" id="exTimerBtn" onclick="toggleTimer('ex')">▶ START</button>
+          </div>
+        </div>
+        <div class="wo-nav-row">
+          <button class="wn-btn prev" onclick="prevEx()">← PREV</button>
+          <button class="wn-btn done" onclick="markDone()">✓ DONE</button>
+          <button class="wn-btn next" onclick="nextEx()">NEXT →</button>
+        </div>
+        <div id="woListSection" class="wo-list-section"></div>
+      </div>
+      <div style="height:32px"></div>
+    </div>
+
+    <!-- NUTRITION -->
+    <div id="tabNutrition" class="tab">
+      <div class="tab-hdr"><h1 class="tab-h1">NUTRITION</h1><p class="tab-sub" id="nutriDate"></p></div>
+      <div class="goal-chips" id="goalChips"></div>
+      <div class="glass-card macro-summary" id="macroSummary"></div>
+      <div class="section-label">LOG INTAKE</div>
+      <div class="glass-card nutri-log-card" id="nutriLogCard"></div>
+      <div class="section-label">BREAKDOWN</div>
+      <div class="glass-card macro-breakdown" id="macroBreakdown"></div>
+      <div style="height:32px"></div>
+    </div>
+
+    <!-- FOOD GUIDE -->
+    <div id="tabFood" class="tab">
+      <div class="tab-hdr"><h1 class="tab-h1">FOOD GUIDE</h1><p class="tab-sub">KNOW WHAT YOU EAT</p></div>
+      <div class="food-tabs">
+        <button class="ft-btn active" onclick="switchFoodView('macro',this)">BY MACRO</button>
+        <button class="ft-btn" onclick="switchFoodView('type',this)">BY FOOD TYPE</button>
+      </div>
+      <div id="foodContent"></div>
+      <div style="height:32px"></div>
+    </div>
+
+    <!-- MUSCLE MAP (ANATOMY) -->
+    <div id="tabAnatomy" class="tab">
+      <div class="tab-hdr"><h1 class="tab-h1">MUSCLE MAP</h1><p class="tab-sub">TAP A MUSCLE TO SEE EXERCISES</p></div>
+      <div class="anatomy-tabs">
+        <button class="ft-btn active" onclick="switchAnatomyView('front',this)">FRONT</button>
+        <button class="ft-btn" onclick="switchAnatomyView('back',this)">BACK</button>
+      </div>
+      <div class="anatomy-container">
+        <div class="anatomy-instruction">TAP ANY MUSCLE GROUP</div>
+        <div class="anatomy-svg-wrap" id="anatomySvgWrap"></div>
+        <div id="anatomyDetail" style="display:none"></div>
+      </div>
+      <div style="height:32px"></div>
+    </div>
+
+    <!-- EXERCISE ALMANAC -->
+    <div id="tabAlmanac" class="tab">
+      <div class="tab-hdr"><h1 class="tab-h1">EXERCISE ALMANAC</h1><p class="tab-sub">EVERY MUSCLE. EVERY TOOL.</p></div>
+      <div class="food-tabs">
+        <button class="ft-btn active" onclick="switchAlmanacView('muscle',this)">BY MUSCLE</button>
+        <button class="ft-btn" onclick="switchAlmanacView('equipment',this)">BY EQUIPMENT</button>
+      </div>
+      <div id="almanacContent"></div>
+      <div style="height:32px"></div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div id="tabProgress" class="tab">
+      <div class="tab-hdr"><h1 class="tab-h1">PROGRESS</h1></div>
+      <div class="glass-card profile-hero-card" id="profileHeroCard"></div>
+      <div class="section-label">WEIGHT HISTORY</div>
+      <div class="glass-card" id="weightCard" style="padding:18px"></div>
+      <div class="section-label">MEASUREMENTS <span class="hint-tag">TAP TO EDIT</span></div>
+      <div class="glass-card" id="measCard" style="overflow:hidden"></div>
+      <div class="section-label">PERSONAL RECORDS <span class="hint-tag">TAP TO EDIT</span></div>
+      <div class="glass-card" id="prCard" style="overflow:hidden"></div>
+      <div class="section-label">PROGRESS PHOTOS</div>
+      <div class="glass-card" id="photosCard" style="padding:16px"></div>
+      <div class="section-label">ATTENDANCE</div>
+      <div class="glass-card" id="calCard" style="padding:16px"></div>
+      <div style="height:32px"></div>
+    </div>
+
+    <!-- SUPPLEMENTS -->
+    <div id="tabSupps" class="tab">
+      <div class="tab-hdr"><h1 class="tab-h1">SUPPLEMENTS</h1><p class="tab-sub">PRE-WORKOUT ESSENTIALS</p></div>
+      <div id="suppsContent"></div>
+      <div style="height:32px"></div>
+    </div>
+
+    <!-- ADMIN -->
+    <div id="tabAdmin" class="tab">
+      <div class="admin-hdr-row"><h1 class="tab-h1">ADMIN PANEL</h1><span class="admin-crown-badge">👑 COACH</span></div>
+      <div class="section-label">ANNOUNCEMENT</div>
+      <div class="glass-card" style="padding:16px;margin:0 16px">
+        <textarea id="annInput" class="ann-textarea" placeholder="Type a message to all clients..."></textarea>
+        <button class="btn-primary mt10 w100" onclick="sendAnn()">SEND TO ALL CLIENTS</button>
+      </div>
+      <div class="section-label">SET CLIENT GOALS</div>
+      <div id="adminGoals" style="padding:0 16px;display:flex;flex-direction:column;gap:10px"></div>
+      <div class="section-label">OVERVIEW</div>
+      <div class="admin-ov-grid" id="adminOvGrid"></div>
+      <div class="section-label">CLIENT PROGRESS PHOTOS</div>
+      <div class="admin-photo-section" id="adminPhotosSection"></div>
+      <div class="section-label">CLIENTS</div>
+      <div id="adminClientCards"></div>
+      <div style="height:32px"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Exercise Detail Modal -->
+<div id="exModal" class="modal-backdrop" onclick="closeExModal(event)">
+  <div class="ex-modal-sheet" id="exModalSheet">
+    <button class="modal-close-x" onclick="closeExModalDirect()">✕</button>
+    <div id="exModalBody"></div>
+  </div>
+</div>
+
+<!-- Workout Done Modal -->
+<div id="doneModal" class="modal-backdrop">
+  <div class="done-modal-card">
+    <div class="dmc-fire">🔥</div>
+    <h2 class="dmc-title">SESSION COMPLETE!</h2>
+    <p class="dmc-sub" id="dmcSub"></p>
+    <div class="dmc-streak" id="dmcStreak"></div>
+    <button class="btn-primary w100" onclick="closeDoneModal()">HELL YEAH 💪</button>
+  </div>
+</div>
+
+<!-- Kots Chatbot -->
+<button class="kots-fab" onclick="toggleKots()">
+  <span class="kf-av">K</span>
+  <span class="kf-lbl">KOTS</span>
+</button>
+<div class="kots-panel" id="kotsPanel">
+  <div class="kots-head">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="kots-av">K</div>
+      <div><div class="kots-name">KOTS</div><div class="kots-sub">AI Fitness Coach</div></div>
+    </div>
+    <button class="kots-x" onclick="toggleKots()">✕</button>
+  </div>
+  <div class="kots-messages" id="kotsMsgs"></div>
+  <div class="kots-input-area">
+    <input class="kots-input" id="kotsInput" placeholder="Ask Kots anything..." onkeydown="if(event.key==='Enter')sendKots()"/>
+    <button class="kots-send" onclick="sendKots()">→</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
