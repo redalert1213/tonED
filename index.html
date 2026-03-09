@@ -8,6 +8,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="style.css"/>
+
+  <!-- ═══ FIREBASE (must load before firebase.js and script.js) ═══ -->
+  <script type="module" src="firebase.js"></script>
 </head>
 <body>
 <canvas id="bg"></canvas>
@@ -169,7 +172,7 @@
       <button class="dn-btn" data-tab="supps"     onclick="goTo('supps')">     <span class="dn-ico">💊</span><span>SUPPLEMENTS</span></button>
       <button class="dn-btn coach-only hidden" data-tab="admin" onclick="goTo('admin')"><span class="dn-ico">👑</span><span>ADMIN</span></button>
     </nav>
-    <div class="drawer-foot">
+    <div class="drawer-foot drawer-logout">
       <button class="logout-btn" onclick="doLogout()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
         LOG OUT
@@ -432,6 +435,7 @@
   </div>
 </div>
 
+<!-- script.js loads AFTER firebase.js is ready -->
 <script src="script.js"></script>
 </body>
 </html>
